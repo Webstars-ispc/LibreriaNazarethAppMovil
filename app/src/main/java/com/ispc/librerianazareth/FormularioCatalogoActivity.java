@@ -208,6 +208,20 @@ public class FormularioCatalogoActivity extends BaseActivity {
             return;
         }
 
+        if (nombre.length() > 100) {
+            BaseActivity.marcarBordeError(etNombre);
+            mostrarError(getString(R.string.error_nombre_muy_largo));
+            etNombre.requestFocus();
+            return;
+        }
+
+        if (!nombre.matches("^[\\p{L}\\p{M}0-9][\\p{L}\\p{M}0-9 .,'()\\-]*$")) {
+            BaseActivity.marcarBordeError(etNombre);
+            mostrarError(getString(R.string.error_nombre_caracteres_invalidos));
+            etNombre.requestFocus();
+            return;
+        }
+
         if (!TextUtils.isEmpty(descripcion) && descripcion.length() < 3) {
             BaseActivity.marcarBordeError(etDescripcion);
             mostrarError(getString(R.string.error_minimo_3));

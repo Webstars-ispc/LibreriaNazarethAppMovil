@@ -6,6 +6,9 @@
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="error_texto">#FFFFFF</color>
+    <color name="error_dorado">#FFD479</color>
+    <color name="error_dorado_fondo">#3A2A10</color>
+    <color name="error_naranja_fondo">#3A2415</color>
     <color name="fondo_app">#161F48</color>
     <color name="fondo_splash">#161F48</color>
     <color name="splash_subtitulo">#7a8fad</color>
