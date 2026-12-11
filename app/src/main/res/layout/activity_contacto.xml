@@ -108,6 +108,7 @@
                 android:layout_marginTop="16dp"
                 android:background="@drawable/boton_redondeado"
                 android:gravity="center"
+                android:minHeight="48dp"
                 android:padding="14dp"
                 android:text="@string/enviar_mensaje"
                 android:textColor="@color/boton_texto"

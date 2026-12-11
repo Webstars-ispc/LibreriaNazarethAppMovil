@@ -5,14 +5,18 @@
     <color name="colorSecondary">#D2A047</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
+    <color name="error_texto">#FFFFFF</color>
     <color name="fondo_app">#161F48</color>
     <color name="fondo_splash">#161F48</color>
+    <color name="splash_subtitulo">#7a8fad</color>
     <color name="fondo_login">#161F48</color>
     <color name="fondo_card">#1C2E5D</color>
     <color name="fondo_tabla">#1a2d55</color>
     <color name="borde">#284574</color>
+    <color name="borde_error">#FF6B6B</color>
     <color name="dorado">#D2A047</color>
     <color name="dorado_claro">#E1C582</color>
+    <color name="nav_item_selected">#D2A047</color>
     <color name="texto_principal">#b8c4d8</color>
     <color name="texto_hint">#7a8fad</color>
     <color name="texto_titulo">#E1C582</color>
@@ -25,4 +29,5 @@
     <color name="card_menu_fondo">#1e3163</color>
     <color name="cerrar_sesion_bg">#1e3163</color>
     <color name="texto_card">#FFFFFF</color>
+    <color name="rojo_error">#D32F2F</color>
 </resources>

@@ -7,6 +7,9 @@
         <item name="colorSecondary">@color/dorado</item>
         <item name="colorSecondaryVariant">@color/dorado</item>
         <item name="colorOnSecondary">@color/colorPrimary</item>
+        <!-- Accesibilidad: altura de la barra en sp para que crezca con el tamaño de
+             fuente del sistema y el título no se recorte al ampliar el texto. -->
+        <item name="actionBarSize">56sp</item>
     </style>
 
     <style name="Theme.LibreriaNazareth.NoActionBar" parent="Theme.LibreriaNazareth">

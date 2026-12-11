@@ -4,6 +4,8 @@ import android.app.Application;
 import android.content.SharedPreferences;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.ispc.librerianazareth.security.AuditLogger;
+
 public class LibreriaApplication extends Application {
 
     private static final String PREFS_AJUSTES = "app_settings";
@@ -12,6 +14,8 @@ public class LibreriaApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        AuditLogger.init(this);
 
         SharedPreferences prefs = getSharedPreferences(PREFS_AJUSTES, MODE_PRIVATE);
         boolean modoOscuro = prefs.getBoolean(KEY_MODO_OSCURO, true);

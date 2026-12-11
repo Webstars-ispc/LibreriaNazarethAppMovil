@@ -25,6 +25,7 @@ import com.ispc.librerianazareth.data.NetworkConstants;
 import com.ispc.librerianazareth.data.model.Producto;
 import com.ispc.librerianazareth.data.model.ProductoResponse;
 import com.ispc.librerianazareth.data.local.TokenManager;
+import com.ispc.librerianazareth.security.AuditLogger;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
@@ -161,10 +162,13 @@ public class CatalogoActivity extends BaseActivity implements ProductoAdapter.On
                 if (!response.isSuccessful() || response.body() == null) {
                     if (response.code() == 401) {
                         Toast.makeText(CatalogoActivity.this, R.string.msj_sesion_expirada, Toast.LENGTH_SHORT).show();
+                        AuditLogger.log(AuditLogger.Action.SESION_INVALIDADA, "productos", AuditLogger.Result.ERROR, "HTTP 401 al listar catálogo");
                     } else if (response.code() == 403) {
                         mostrarEstado(getString(R.string.msj_sin_permiso_catalogo));
+                        AuditLogger.log(AuditLogger.Action.ACCESO_DENEGADO, "productos", AuditLogger.Result.DENEGADO, "HTTP 403 al listar catálogo");
                     } else {
                         mostrarEstado(getString(R.string.msj_error_cargar_productos));
+                        AuditLogger.log(AuditLogger.Action.ERROR_SERVIDOR, "productos", AuditLogger.Result.ERROR, "HTTP " + response.code() + " al listar catálogo");
                     }
                     return;
                 }
@@ -202,6 +206,7 @@ public class CatalogoActivity extends BaseActivity implements ProductoAdapter.On
                                   @NonNull Throwable t) {
                 progressBar.setVisibility(View.GONE);
                 mostrarEstado(getString(R.string.msj_error_red, t.getMessage()));
+                AuditLogger.log(AuditLogger.Action.ERROR_SERVIDOR, "productos", AuditLogger.Result.ERROR, "red al listar catálogo: " + t.getMessage());
             }
         });
     }
@@ -266,7 +271,7 @@ public class CatalogoActivity extends BaseActivity implements ProductoAdapter.On
         new AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_eliminar_producto_titulo)
                 .setMessage(getString(R.string.dialog_eliminar_producto_msg, producto.getNombre()))
-                .setPositiveButton(R.string.eliminar, (dialog, which) ->
+                .setPositiveButton(R.string.eliminar_accion, (dialog, which) ->
                         RetrofitClient.getApi(this).eliminarProducto(producto.getId())
                                 .enqueue(new Callback<Void>() {
                                     @Override
@@ -275,10 +280,27 @@ public class CatalogoActivity extends BaseActivity implements ProductoAdapter.On
                                         if (response.isSuccessful()) {
                                             Toast.makeText(CatalogoActivity.this,
                                                     R.string.msj_producto_eliminado, Toast.LENGTH_SHORT).show();
+                                            AuditLogger.log(
+                                                    AuditLogger.Action.PRODUCTO_ELIMINADO,
+                                                    "productos/" + producto.getId(),
+                                                    AuditLogger.Result.EXITO,
+                                                    "nombre=" + producto.getNombre()
+                                            );
+                                            // Recargamos la página actual
                                             cargarPagina(paginaActual);
                                         } else {
                                             Toast.makeText(CatalogoActivity.this,
                                                     R.string.msj_error_eliminar, Toast.LENGTH_SHORT).show();
+                                            AuditLogger.log(
+                                                    response.code() == 403
+                                                            ? AuditLogger.Action.ACCESO_DENEGADO
+                                                            : AuditLogger.Action.ERROR_SERVIDOR,
+                                                    "productos/" + producto.getId(),
+                                                    response.code() == 403
+                                                            ? AuditLogger.Result.DENEGADO
+                                                            : AuditLogger.Result.ERROR,
+                                                    "HTTP " + response.code() + " al eliminar producto"
+                                            );
                                         }
                                     }
 
@@ -287,6 +309,12 @@ public class CatalogoActivity extends BaseActivity implements ProductoAdapter.On
                                                           @NonNull Throwable t) {
                                         Toast.makeText(CatalogoActivity.this,
                                                 R.string.msj_error_conexion, Toast.LENGTH_SHORT).show();
+                                        AuditLogger.log(
+                                                AuditLogger.Action.ERROR_SERVIDOR,
+                                                "productos/" + producto.getId(),
+                                                AuditLogger.Result.ERROR,
+                                                "red al eliminar producto: " + t.getMessage()
+                                        );
                                     }
                                 }))
                 .setNegativeButton(R.string.cancelar, null)

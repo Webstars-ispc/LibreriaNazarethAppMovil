@@ -62,7 +62,6 @@ public class LoginViewModelTest {
         LoginResponse loginResponse = mock(LoginResponse.class);
         when(loginResponse.getAccess()).thenReturn("access-token");
         when(loginResponse.getRefresh()).thenReturn("refresh-token");
-
         UserProfileResponse profile = mock(UserProfileResponse.class);
         when(profile.getUsername()).thenReturn("Juan");
         when(profile.getRole()).thenReturn("Empleado");
@@ -73,7 +72,6 @@ public class LoginViewModelTest {
         ArgumentCaptor<Callback<LoginResponse>> loginCaptor = ArgumentCaptor.forClass(Callback.class);
         verify(loginCall).enqueue(loginCaptor.capture());
         loginCaptor.getValue().onResponse(loginCall, Response.success(loginResponse));
-
         ArgumentCaptor<Callback<UserProfileResponse>> profileCaptor = ArgumentCaptor.forClass(Callback.class);
         verify(profileCall).enqueue(profileCaptor.capture());
         profileCaptor.getValue().onResponse(profileCall, Response.success(profile));
@@ -95,7 +93,6 @@ public class LoginViewModelTest {
 
         // Act
         viewModel.login("juan@librerianazareth.com", "Juan2026!");
-
         ArgumentCaptor<Callback<LoginResponse>> loginCaptor = ArgumentCaptor.forClass(Callback.class);
         verify(loginCall).enqueue(loginCaptor.capture());
         loginCaptor.getValue().onFailure(loginCall, new IOException("timeout"));
@@ -105,7 +102,7 @@ public class LoginViewModelTest {
         verify(repository, never()).getProfile(anyString());
     }
 
-    @Test
+    @Test //credenciales invalidas = estado error
     public void credencialesRechazadas_estadoError() {
         // Arrange
         when(repository.login(anyString(), anyString())).thenReturn(loginCall);
