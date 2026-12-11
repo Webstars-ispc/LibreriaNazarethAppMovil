@@ -138,14 +138,70 @@ Luego:
 
 ---
 
-## Tests
+## Estrategia de Testing y Calidad (Sprint 2)
 
-Se ejecutan con:
+La estrategia de pruebas sigue el estándar **IEEE 829** y la pirámide de automatización, abarcando pruebas unitarias, de red, de interfaz de usuario y de accesibilidad.
+
+> Plan de pruebas, casos y RTM: ver [Wiki Testing](https://github.com/Webstars-ispc/LibreriaNazarethAppMovil/wiki/Testing) (incluye links al plan y planilla).
+
+### 1. Estrategia Automatizada
+
+* **AUT-UNIT (Pruebas Unitarias)**:
+  * Lógica de validación, arquitectura MVVM y políticas de contraseñas seguras.
+  * Clases: `LoginValidatorTest` (`AUT-UNIT-01`, `AUT-UNIT-03`), `PasswordValidatorTest` (`AUT-SEC-PASS`) y `LoginViewModelTest` (`AUT-UNIT-02`).
+* **AUT-NET (Pruebas de Capa de Red e Integración HTTP)**:
+  * Pruebas del contrato con la API REST simulando el servidor sin dependencias externas.
+  * Clase: `ProductoApiTest` (`AUT-NET-01` a `AUT-NET-05`: respuestas HTTP 200, 401, 500, JSON malformado y queries de escaneo).
+* **AUT-UI (Pruebas de Interfaz de Usuario End-to-End)**:
+  * Flujos de usuario instrumentados implementando el patrón **Screen Object Model (POM)** (`LoginScreen`, `MainScreen`).
+  * Clase: `LoginTest` (`AUT-UI-01`, `AUT-UI-02`, `AUT-UI-03` con `ActivityScenarioRule`, sin llamadas directas a `onView` ni `Thread.sleep`).
+
+### 2. TC-ACC: Casos de Prueba de Accesibilidad
+
+* **Pruebas Automatizadas en Código (`AccessibilityChecks`)**:
+  * Auditoría continua en cada interacción mediante `androidx.test.espresso.accessibility:AccessibilityChecks`.
+  * Clases: `LoginAccessibilityTest` (`TC-ACC-01`), `RegistroAccessibilityTest` (`TC-ACC-02`), `MainAccessibilityTest` (`TC-ACC-03`) y `CatalogoAccessibilityTest` (`TC-ACC-04`).
+* **Auditoría Heurística con `Accessibility Scanner` (Google)**:
+  * `TC-ACC-05`: Touch Target Size mínimo de 48x48 dp en botones interactivos.
+  * `TC-ACC-06`: Color Contrast Ratio mínimo de 4.5:1 en temas Claro y Oscuro (`values-night/colors.xml`).
+  * `TC-ACC-07`: Content Description descriptivo en todas las imágenes e íconos (`ImageView`, `ImageButton`).
+  * `TC-ACC-08`: Compatibilidad con TalkBack y orden de navegación por foco lógico.
+
+### 3. Herramientas Utilizadas
+
+* **Mockito (v5.12.0)**: Mocks, capturadores de argumentos (`ArgumentCaptor`) y verificación de invocaciones en ViewModels y repositorios.
+* **MockWebServer (v4.12.0)**: Servidor HTTP simulado embebido para tests herméticos de Retrofit.
+* **Espresso (v3.5.1)**: Framework oficial para pruebas de interfaz de usuario con sincronización nativa.
+* **AccessibilityChecks (v3.5.1)**: Validación en tiempo de ejecución de directrices de accesibilidad integradas a Espresso.
+* **Accessibility Scanner**: Herramienta de Google para inspección y auditoría de accesibilidad en vivo (WCAG 2.1 AA).
+* **JaCoCo (v0.8.11)**: Reportes de cobertura de código (`jacocoTestReport`).
+
+### 4. Emulador y Nivel de API
+
+* **Dispositivo emulado**: Pixel 6 / Pixel 7 (x86_64 con Google APIs).
+* **API Level de ejecución principal**: **Android 14 (API Level 34)** (`targetSdk 34`, `compileSdk 34`).
+* **API Level mínimo de compatibilidad**: **Android 7.0 (API Level 24)** (`minSdk 24`).
+* **Configuración del entorno**: Animaciones de ventana, transición y duración desactivadas (`scale = 0` y `animationsDisabled = true` en Gradle).
+
+### 5. Criterios de Entrada, Salida y Suspensión (IEEE 829)
+
+* **Criterios de Entrada**: Compilación limpia de código (`assembleDebug` y `assembleDebugAndroidTest`), dependencias de testing sincronizadas, emulador API 34 activo con animaciones apagadas.
+* **Criterios de Salida**: 100% de tests unitarios y de red aprobados (24 tests), flujo crítico UI exitoso, 0 violaciones bloqueantes en `AccessibilityChecks`, 0 defectos críticos/altos abiertos y evidencias/reportes publicados en la Wiki/Drive del proyecto.
+* **Criterios de Suspensión**: Errores catastróficos de compilación, caída o inestabilidad del emulador/ADB, o tasa de fallo > 30% en smoke tests iniciales.
+* **Criterios de Reanudación**: Corrección y versionado del defecto bloqueante, `./gradlew clean`, reinicio de AVD y reejecución exitosa de los tests afectados.
+
+### 6. Comandos de Ejecución
+
 ```bash
+# Ejecutar tests unitarios y de red (24 tests)
 ./gradlew testDebugUnitTest
-```
 
-Actualmente hay **11 tests unitarios** sobre la lógica de login (`LoginValidatorTest` y `LoginViewModelTest`).
+# Ejecutar tests instrumentados y de accesibilidad (en emulador API 34)
+./gradlew connectedDebugAndroidTest
+
+# Generar reporte de cobertura JaCoCo
+./gradlew :app:jacocoTestReport
+```
 
 ---
 

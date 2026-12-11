@@ -54,6 +54,7 @@
     <string name="req_password_titulo">Requisitos: mínimo 8 caracteres, una mayúscula, una minúscula, un número y un símbolo.</string>
     <string name="req_password_ok">✓ Contraseña segura</string>
     <string name="req_password_faltan">Falta: %1$s</string>
+    <string name="error_caracteres_no_permitidos">El texto contiene caracteres o palabras no permitidos</string>
 
     <!-- Catálogo -->
     <string name="catalogo_titulo">Catálogo de Productos</string>
@@ -193,6 +194,8 @@
 
     <!-- Formulario producto -->
     <string name="error_nombre_producto">Ingresá el nombre del producto</string>
+    <string name="error_nombre_muy_largo">El nombre no puede superar los 100 caracteres</string>
+    <string name="error_nombre_caracteres_invalidos">El nombre contiene caracteres no permitidos</string>
     <string name="msj_seleccionar_rubro">Seleccioná un rubro</string>
     <string name="error_precio_costo">Ingresá el precio de costo</string>
     <string name="error_precio_venta">Ingresá el precio de venta</string>

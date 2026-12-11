@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Accesibilidad: AppCompat define el título y subtítulo de la barra de acciones
+        en dp (20dp / 16dp), por lo que ese texto NO escala con el tamaño de fuente
+        del sistema. Se sobreescriben en sp para que respete la preferencia del usuario
+        y para que las herramientas de accesibilidad dejen de reportarlo como "dip".
+    -->
+    <dimen name="abc_text_size_title_material_toolbar">20sp</dimen>
+    <dimen name="abc_text_size_subtitle_material_toolbar">16sp</dimen>
+    <!-- Variante Material3, por si algún componente la resuelve. -->
+    <dimen name="m3_toolbar_text_size_title">20sp</dimen>
+</resources>

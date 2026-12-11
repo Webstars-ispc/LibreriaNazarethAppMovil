@@ -8,6 +8,7 @@ import android.text.TextWatcher;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
 import android.util.Patterns;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -23,6 +24,7 @@ import com.ispc.librerianazareth.data.local.TokenManager;
 import com.ispc.librerianazareth.data.model.RegisterPublicRequest;
 import com.ispc.librerianazareth.data.model.RegisterPublicResponse;
 import com.ispc.librerianazareth.security.PasswordValidator;
+import com.ispc.librerianazareth.security.SqlInjectionValidator;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -31,10 +33,12 @@ import retrofit2.Response;
 public class RegistroActivity extends AppCompatActivity {
 
     private EditText etNombre, etApellido, etUsuario, etEmail, etPassword, etPasswordConfirmar;
+    private View contenedorPassword, contenedorPasswordConfirmar;
     private ImageView ivMostrarPassword, ivMostrarPasswordConfirmar;
     private Button btnRegistro;
     private TextView tvIrAlLogin;
     private TextView tvRequisitosPassword;
+    private TextView tvErrorFormulario;
     private TokenManager tokenManager;
 
     private boolean passwordVisible = false;
@@ -54,15 +58,18 @@ public class RegistroActivity extends AppCompatActivity {
         etEmail                    = findViewById(R.id.etRegistroEmail);
         etPassword                 = findViewById(R.id.etRegistroPassword);
         etPasswordConfirmar        = findViewById(R.id.etRegistroPasswordConfirmar);
+        contenedorPassword         = findViewById(R.id.contenedorPassword);
+        contenedorPasswordConfirmar = findViewById(R.id.contenedorPasswordConfirmar);
         ivMostrarPassword          = findViewById(R.id.ivMostrarPassword);
         ivMostrarPasswordConfirmar = findViewById(R.id.ivMostrarPasswordConfirmar);
         btnRegistro                = findViewById(R.id.btnRegistro);
         tvIrAlLogin                = findViewById(R.id.tvIrAlLogin);
         tvRequisitosPassword       = findViewById(R.id.tvRequisitosPassword);
+        tvErrorFormulario          = findViewById(R.id.tvErrorFormulario);
         tokenManager               = new TokenManager(this);
 
         // Colores para los requisitos
-        colorFalta  = ContextCompat.getColor(this, R.color.rojo_error);
+        colorFalta  = ContextCompat.getColor(this, R.color.error_texto);
         colorCumple = android.graphics.Color.parseColor("#4CAF50");
 
         btnRegistro.setOnClickListener(v -> intentarRegistro());
@@ -132,6 +139,18 @@ public class RegistroActivity extends AppCompatActivity {
         }
     }
 
+    private void mostrarError(String mensaje) {
+        tvErrorFormulario.setText(mensaje);
+        tvErrorFormulario.setVisibility(TextView.VISIBLE);
+        BaseActivity.desplazarAlMensaje(tvErrorFormulario);
+    }
+
+    private void ocultarError() {
+        tvErrorFormulario.setVisibility(TextView.GONE);
+        BaseActivity.limpiarBordesError(etNombre, etApellido, etUsuario, etEmail,
+                contenedorPassword, contenedorPasswordConfirmar);
+    }
+
     private void intentarRegistro() {
         String nombre    = etNombre.getText().toString().trim();
         String apellido  = etApellido.getText().toString().trim();
@@ -140,90 +159,75 @@ public class RegistroActivity extends AppCompatActivity {
         String password  = etPassword.getText().toString().trim();
         String confirmar = etPasswordConfirmar.getText().toString().trim();
 
-        boolean hayError = false;
+        String error = null;
         EditText primerCampoConError = null;
 
         // --- NOMBRE ---
         if (TextUtils.isEmpty(nombre)) {
-            etNombre.setError(getString(R.string.error_ingresar_tu_nombre));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etNombre;
-        } else {
-            etNombre.setError(null);
-        }
-
-        // --- APELLIDO ---
-        if (TextUtils.isEmpty(apellido)) {
-            etApellido.setError(getString(R.string.error_ingresar_tu_apellido));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etApellido;
-        } else {
-            etApellido.setError(null);
-        }
-
-        // --- USUARIO ---
-        if (TextUtils.isEmpty(username)) {
-            etUsuario.setError(getString(R.string.error_ingresar_usuario));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etUsuario;
+            error = getString(R.string.error_ingresar_tu_nombre);
+            primerCampoConError = etNombre;
+        } else if (nombre.length() < 3) {
+            error = getString(R.string.error_minimo_3);
+            primerCampoConError = etNombre;
+        } else if (SqlInjectionValidator.containsSqlInjection(nombre)) {
+            error = getString(R.string.error_caracteres_no_permitidos);
+            primerCampoConError = etNombre;
+        } else if (TextUtils.isEmpty(apellido)) {
+            error = getString(R.string.error_ingresar_tu_apellido);
+            primerCampoConError = etApellido;
+        } else if (apellido.length() < 3) {
+            error = getString(R.string.error_minimo_3);
+            primerCampoConError = etApellido;
+        } else if (SqlInjectionValidator.containsSqlInjection(apellido)) {
+            error = getString(R.string.error_caracteres_no_permitidos);
+            primerCampoConError = etApellido;
+        } else if (TextUtils.isEmpty(username)) {
+            error = getString(R.string.error_ingresar_usuario);
+            primerCampoConError = etUsuario;
         } else if (username.length() < 3) {
-            etUsuario.setError(getString(R.string.error_minimo_3));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etUsuario;
-        } else {
-            etUsuario.setError(null);
-        }
-
-        // --- EMAIL ---
-        if (TextUtils.isEmpty(email)) {
-            etEmail.setError(getString(R.string.error_ingresar_tu_correo));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etEmail;
+            error = getString(R.string.error_minimo_3);
+            primerCampoConError = etUsuario;
+        } else if (SqlInjectionValidator.containsSqlInjection(username)) {
+            error = getString(R.string.error_caracteres_no_permitidos);
+            primerCampoConError = etUsuario;
+        } else if (TextUtils.isEmpty(email)) {
+            error = getString(R.string.error_ingresar_tu_correo);
+            primerCampoConError = etEmail;
         } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError(getString(R.string.error_correo_invalido));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etEmail;
-        } else {
-            etEmail.setError(null);
-        }
-
-        // --- CONTRASEÑA ---
-        if (TextUtils.isEmpty(password)) {
-            etPassword.setError(getString(R.string.error_ingresar_contrasena));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etPassword;
-        } else {
-            String errorPassword = PasswordValidator.validate(password);
-            if (errorPassword != null) {
-                etPassword.setError(errorPassword);
-                hayError = true;
-                if (primerCampoConError == null) primerCampoConError = etPassword;
-            } else {
-                etPassword.setError(null);
-            }
-        }
-
-        // --- CONFIRMAR CONTRASEÑA ---
-        if (TextUtils.isEmpty(confirmar)) {
-            etPasswordConfirmar.setError(getString(R.string.error_ingresar_contrasena));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etPasswordConfirmar;
+            error = getString(R.string.error_correo_invalido);
+            primerCampoConError = etEmail;
+        } else if (SqlInjectionValidator.containsSqlInjection(email)) {
+            error = getString(R.string.error_caracteres_no_permitidos);
+            primerCampoConError = etEmail;
+        } else if (TextUtils.isEmpty(password)) {
+            error = getString(R.string.error_ingresar_contrasena);
+            primerCampoConError = etPassword;
+        } else if (PasswordValidator.validate(password) != null) {
+            error = PasswordValidator.validate(password);
+            primerCampoConError = etPassword;
+        } else if (TextUtils.isEmpty(confirmar)) {
+            error = getString(R.string.error_ingresar_contrasena);
+            primerCampoConError = etPasswordConfirmar;
         } else if (!password.equals(confirmar)) {
-            etPasswordConfirmar.setError(getString(R.string.error_contrasenas_no_coinciden));
-            hayError = true;
-            if (primerCampoConError == null) primerCampoConError = etPasswordConfirmar;
-        } else {
-            etPasswordConfirmar.setError(null);
+            error = getString(R.string.error_contrasenas_no_coinciden);
+            primerCampoConError = etPasswordConfirmar;
         }
 
-        // Si hay algún error, enfocamos el primer campo con error y mostramos un Toast
-        if (hayError) {
-            if (primerCampoConError != null) {
-                primerCampoConError.requestFocus();
+        if (error != null) {
+            View campoConBorde = primerCampoConError;
+            if (primerCampoConError == etPassword) {
+                campoConBorde = contenedorPassword;
+            } else if (primerCampoConError == etPasswordConfirmar) {
+                campoConBorde = contenedorPasswordConfirmar;
             }
-            Toast.makeText(this, R.string.msj_completar_campos, Toast.LENGTH_SHORT).show();
+            BaseActivity.limpiarBordesError(etNombre, etApellido, etUsuario, etEmail,
+                    contenedorPassword, contenedorPasswordConfirmar);
+            BaseActivity.marcarBordeError(campoConBorde);
+            mostrarError(error);
+            if (primerCampoConError != null) primerCampoConError.requestFocus();
             return;
         }
+        ocultarError();
 
         // --- TODO OK: continuamos con el registro ---
         btnRegistro.setEnabled(false);

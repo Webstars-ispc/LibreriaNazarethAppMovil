@@ -8,12 +8,15 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.ispc.librerianazareth.data.RetrofitClient;
 import com.ispc.librerianazareth.data.model.Pagina;
 import com.ispc.librerianazareth.data.model.Producto;
 import com.ispc.librerianazareth.data.model.Rubro;
+import com.ispc.librerianazareth.security.AuditLogger;
+import com.ispc.librerianazareth.security.SqlInjectionValidator;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
@@ -30,6 +33,7 @@ public class FormularioCatalogoActivity extends BaseActivity {
     private Spinner spinnerRubro;
     private Button btnGuardar, btnCancelar;
     private ImageView ivEscanearCodigoProducto;
+    private TextView tvErrorFormulario;
 
     private boolean modoEdicion = false;
     private int productoId = -1;
@@ -55,6 +59,7 @@ public class FormularioCatalogoActivity extends BaseActivity {
         btnGuardar = findViewById(R.id.btnGuardar);
         btnCancelar = findViewById(R.id.btnCancelar);
         ivEscanearCodigoProducto = findViewById(R.id.ivEscanearCodigoProducto);
+        tvErrorFormulario = findViewById(R.id.tvErrorFormulario);
 
         ivEscanearCodigoProducto.setOnClickListener(v -> iniciarEscaner());
 
@@ -134,7 +139,19 @@ public class FormularioCatalogoActivity extends BaseActivity {
                 new String[]{getString(R.string.msj_no_se_pudieron_cargar_rubros)}
         );
         spinnerRubro.setAdapter(adapter);
-        Toast.makeText(this, errorRubros, Toast.LENGTH_LONG).show();
+        mostrarError(errorRubros);
+    }
+
+    private void mostrarError(String mensaje) {
+        tvErrorFormulario.setText(mensaje);
+        tvErrorFormulario.setVisibility(TextView.VISIBLE);
+        BaseActivity.desplazarAlMensaje(tvErrorFormulario);
+    }
+
+    private void ocultarError() {
+        tvErrorFormulario.setVisibility(TextView.GONE);
+        BaseActivity.limpiarBordesError(etNombre, etDescripcion, etCodigoBarras, etMarca,
+                etPrecioCosto, etPrecioVenta, etStock);
     }
 
     private void guardarProducto() {
@@ -146,26 +163,94 @@ public class FormularioCatalogoActivity extends BaseActivity {
         String precioVentaStr = etPrecioVenta.getText().toString().trim();
         String stockStr = etStock.getText().toString().trim();
 
-        // Validaciones
-        if (TextUtils.isEmpty(nombre)) {
-            etNombre.setError(getString(R.string.error_nombre_producto));
+        ocultarError();
+
+        if (SqlInjectionValidator.containsSqlInjection(nombre)) {
+            BaseActivity.marcarBordeError(etNombre);
+            mostrarError(getString(R.string.error_caracteres_no_permitidos));
             etNombre.requestFocus();
             return;
         }
 
+        if (SqlInjectionValidator.containsSqlInjection(descripcion)) {
+            BaseActivity.marcarBordeError(etDescripcion);
+            mostrarError(getString(R.string.error_caracteres_no_permitidos));
+            etDescripcion.requestFocus();
+            return;
+        }
+
+        if (SqlInjectionValidator.containsSqlInjection(codigoBarras)) {
+            BaseActivity.marcarBordeError(etCodigoBarras);
+            mostrarError(getString(R.string.error_caracteres_no_permitidos));
+            etCodigoBarras.requestFocus();
+            return;
+        }
+
+        if (SqlInjectionValidator.containsSqlInjection(marcaNombre)) {
+            BaseActivity.marcarBordeError(etMarca);
+            mostrarError(getString(R.string.error_caracteres_no_permitidos));
+            etMarca.requestFocus();
+            return;
+        }
+
+        // Validaciones
+        if (TextUtils.isEmpty(nombre)) {
+            BaseActivity.marcarBordeError(etNombre);
+            mostrarError(getString(R.string.error_nombre_producto));
+            etNombre.requestFocus();
+            return;
+        }
+
+        if (nombre.length() < 3) {
+            BaseActivity.marcarBordeError(etNombre);
+            mostrarError(getString(R.string.error_minimo_3));
+            etNombre.requestFocus();
+            return;
+        }
+
+        if (nombre.length() > 100) {
+            BaseActivity.marcarBordeError(etNombre);
+            mostrarError(getString(R.string.error_nombre_muy_largo));
+            etNombre.requestFocus();
+            return;
+        }
+
+        if (!nombre.matches("^[\\p{L}\\p{M}0-9][\\p{L}\\p{M}0-9 .,'()\\-]*$")) {
+            BaseActivity.marcarBordeError(etNombre);
+            mostrarError(getString(R.string.error_nombre_caracteres_invalidos));
+            etNombre.requestFocus();
+            return;
+        }
+
+        if (!TextUtils.isEmpty(descripcion) && descripcion.length() < 3) {
+            BaseActivity.marcarBordeError(etDescripcion);
+            mostrarError(getString(R.string.error_minimo_3));
+            etDescripcion.requestFocus();
+            return;
+        }
+
+        if (!TextUtils.isEmpty(marcaNombre) && marcaNombre.length() < 3) {
+            BaseActivity.marcarBordeError(etMarca);
+            mostrarError(getString(R.string.error_minimo_3));
+            etMarca.requestFocus();
+            return;
+        }
+
         if (spinnerRubro.getSelectedItemPosition() == 0) {
-            Toast.makeText(this, R.string.msj_seleccionar_rubro, Toast.LENGTH_SHORT).show();
+            mostrarError(getString(R.string.msj_seleccionar_rubro));
             return;
         }
 
         if (TextUtils.isEmpty(precioCostoStr)) {
-            etPrecioCosto.setError(getString(R.string.error_precio_costo));
+            BaseActivity.marcarBordeError(etPrecioCosto);
+            mostrarError(getString(R.string.error_precio_costo));
             etPrecioCosto.requestFocus();
             return;
         }
 
         if (TextUtils.isEmpty(precioVentaStr)) {
-            etPrecioVenta.setError(getString(R.string.error_precio_venta));
+            BaseActivity.marcarBordeError(etPrecioVenta);
+            mostrarError(getString(R.string.error_precio_venta));
             etPrecioVenta.requestFocus();
             return;
         }
@@ -176,24 +261,29 @@ public class FormularioCatalogoActivity extends BaseActivity {
             precioCosto = Double.parseDouble(precioCostoStr.replace(",", "."));
             precioVenta = Double.parseDouble(precioVentaStr.replace(",", "."));
         } catch (NumberFormatException e) {
-            Toast.makeText(this, R.string.msj_precios_invalidos, Toast.LENGTH_SHORT).show();
+            BaseActivity.marcarBordeError(etPrecioCosto);
+            BaseActivity.marcarBordeError(etPrecioVenta);
+            mostrarError(getString(R.string.msj_precios_invalidos));
             return;
         }
 
         if (precioVenta <= 0) {
-            etPrecioVenta.setError(getString(R.string.error_precio_venta_mayor_cero));
+            BaseActivity.marcarBordeError(etPrecioVenta);
+            mostrarError(getString(R.string.error_precio_venta_mayor_cero));
             etPrecioVenta.requestFocus();
             return;
         }
 
         if (precioVenta < precioCosto) {
-            etPrecioVenta.setError(getString(R.string.error_precio_venta_menor_costo));
+            BaseActivity.marcarBordeError(etPrecioVenta);
+            mostrarError(getString(R.string.error_precio_venta_menor_costo));
             etPrecioVenta.requestFocus();
             return;
         }
 
         if (TextUtils.isEmpty(stockStr)) {
-            etStock.setError(getString(R.string.error_stock));
+            BaseActivity.marcarBordeError(etStock);
+            mostrarError(getString(R.string.error_stock));
             etStock.requestFocus();
             return;
         }
@@ -202,22 +292,23 @@ public class FormularioCatalogoActivity extends BaseActivity {
         try {
             stock = Integer.parseInt(stockStr);
         } catch (NumberFormatException e) {
-            etStock.setError(getString(R.string.error_stock_entero));
+            BaseActivity.marcarBordeError(etStock);
+            mostrarError(getString(R.string.error_stock_entero));
             etStock.requestFocus();
             return;
         }
 
         if (stock < 0) {
-            etStock.setError(getString(R.string.error_stock_negativo));
+            BaseActivity.marcarBordeError(etStock);
+            mostrarError(getString(R.string.error_stock_negativo));
             etStock.requestFocus();
             return;
         }
 
         if (rubrosList.isEmpty()) {
-            Toast.makeText(this, errorRubros != null
-                            ? errorRubros
-                            : getString(R.string.msj_error_rubros_reintentar),
-                    Toast.LENGTH_LONG).show();
+            mostrarError(errorRubros != null
+                    ? errorRubros
+                    : getString(R.string.msj_error_rubros_reintentar));
             return;
         }
 
@@ -231,7 +322,9 @@ public class FormularioCatalogoActivity extends BaseActivity {
         Producto producto = new Producto(
                 nombre,
                 descripcion,
-                codigoBarras,
+                // Código de barras OPCIONAL: si está vacío se envía null (se omite del
+                // JSON) para que el backend no lo exija ni lo compare como cadena vacía.
+                codigoBarras.isEmpty() ? null : codigoBarras,
                 rubroId,
                 -1,                 // sin marca por ID (el backend resuelve por marca_nombre_input)
                 precioCosto,
@@ -251,9 +344,25 @@ public class FormularioCatalogoActivity extends BaseActivity {
                             btnGuardar.setEnabled(true);
                             if (response.isSuccessful()) {
                                 Toast.makeText(FormularioCatalogoActivity.this, R.string.msj_producto_actualizado, Toast.LENGTH_SHORT).show();
+                                AuditLogger.log(
+                                        AuditLogger.Action.PRODUCTO_MODIFICADO,
+                                        "productos/" + productoId,
+                                        AuditLogger.Result.EXITO,
+                                        "nombre=" + producto.getNombre()
+                                );
                                 finish();
                             } else {
                                 Toast.makeText(FormularioCatalogoActivity.this, mensajeError(response), Toast.LENGTH_LONG).show();
+                                AuditLogger.log(
+                                        response.code() == 403
+                                                ? AuditLogger.Action.ACCESO_DENEGADO
+                                                : AuditLogger.Action.ERROR_SERVIDOR,
+                                        "productos/" + productoId,
+                                        response.code() == 403
+                                                ? AuditLogger.Result.DENEGADO
+                                                : AuditLogger.Result.ERROR,
+                                        "HTTP " + response.code() + " al modificar producto"
+                                );
                             }
                         }
 
@@ -261,6 +370,12 @@ public class FormularioCatalogoActivity extends BaseActivity {
                         public void onFailure(Call<Producto> call, Throwable t) {
                             btnGuardar.setEnabled(true);
                             Toast.makeText(FormularioCatalogoActivity.this, getString(R.string.msj_error_conexion_detalle, t.getMessage()), Toast.LENGTH_LONG).show();
+                            AuditLogger.log(
+                                    AuditLogger.Action.ERROR_SERVIDOR,
+                                    "productos/" + productoId,
+                                    AuditLogger.Result.ERROR,
+                                    "red al modificar producto: " + t.getMessage()
+                            );
                         }
                     });
         } else {
@@ -271,9 +386,25 @@ public class FormularioCatalogoActivity extends BaseActivity {
                             btnGuardar.setEnabled(true);
                             if (response.isSuccessful()) {
                                 Toast.makeText(FormularioCatalogoActivity.this, R.string.msj_producto_creado, Toast.LENGTH_SHORT).show();
+                                AuditLogger.log(
+                                        AuditLogger.Action.PRODUCTO_CREADO,
+                                        "productos",
+                                        AuditLogger.Result.EXITO,
+                                        "nombre=" + producto.getNombre()
+                                );
                                 finish();
                             } else {
                                 Toast.makeText(FormularioCatalogoActivity.this, mensajeError(response), Toast.LENGTH_LONG).show();
+                                AuditLogger.log(
+                                        response.code() == 403
+                                                ? AuditLogger.Action.ACCESO_DENEGADO
+                                                : AuditLogger.Action.ERROR_SERVIDOR,
+                                        "productos",
+                                        response.code() == 403
+                                                ? AuditLogger.Result.DENEGADO
+                                                : AuditLogger.Result.ERROR,
+                                        "HTTP " + response.code() + " al crear producto"
+                                );
                             }
                         }
 
@@ -281,6 +412,12 @@ public class FormularioCatalogoActivity extends BaseActivity {
                         public void onFailure(Call<Producto> call, Throwable t) {
                             btnGuardar.setEnabled(true);
                             Toast.makeText(FormularioCatalogoActivity.this, getString(R.string.msj_error_conexion_detalle, t.getMessage()), Toast.LENGTH_LONG).show();
+                            AuditLogger.log(
+                                    AuditLogger.Action.ERROR_SERVIDOR,
+                                    "productos",
+                                    AuditLogger.Result.ERROR,
+                                    "red al crear producto: " + t.getMessage()
+                            );
                         }
                     });
         }

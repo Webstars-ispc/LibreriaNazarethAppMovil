@@ -22,6 +22,7 @@ import com.ispc.librerianazareth.adapter.VentaAdapter;
 import com.ispc.librerianazareth.data.RetrofitClient;
 import com.ispc.librerianazareth.data.NetworkConstants;
 import com.ispc.librerianazareth.data.local.TokenManager;
+import com.ispc.librerianazareth.security.AuditLogger;
 import com.ispc.librerianazareth.data.model.VentaListPageResponse;
 import com.ispc.librerianazareth.data.model.VentaListResponse;
 import com.ispc.librerianazareth.data.model.DetalleVentaResponse;
@@ -267,11 +268,28 @@ public class VentasActivity extends BaseActivity implements VentaAdapter.OnVenta
                                             Toast.makeText(VentasActivity.this,
                                                     R.string.msj_venta_cancelada, Toast.LENGTH_SHORT).show();
 
+                                            AuditLogger.log(
+                                                    AuditLogger.Action.VENTA_CANCELADA,
+                                                    "ventas/" + venta.getId(),
+                                                    AuditLogger.Result.EXITO,
+                                                    "venta cancelada por el administrador"
+                                            );
+
                                             // Recargamos el historial en la misma página y filtro
                                             cargarPagina(getFiltroActual(), paginaActual);
                                         } else {
                                             Toast.makeText(VentasActivity.this,
                                                     R.string.msj_error_cancelar_venta, Toast.LENGTH_SHORT).show();
+                                            AuditLogger.log(
+                                                    response.code() == 403
+                                                            ? AuditLogger.Action.ACCESO_DENEGADO
+                                                            : AuditLogger.Action.ERROR_SERVIDOR,
+                                                    "ventas/" + venta.getId(),
+                                                    response.code() == 403
+                                                            ? AuditLogger.Result.DENEGADO
+                                                            : AuditLogger.Result.ERROR,
+                                                    "HTTP " + response.code() + " al cancelar venta"
+                                            );
                                         }
                                     }
 
@@ -280,6 +298,12 @@ public class VentasActivity extends BaseActivity implements VentaAdapter.OnVenta
                                                           @NonNull Throwable t) {
                                         Toast.makeText(VentasActivity.this,
                                                 R.string.msj_error_conexion, Toast.LENGTH_SHORT).show();
+                                        AuditLogger.log(
+                                                AuditLogger.Action.ERROR_SERVIDOR,
+                                                "ventas/" + venta.getId(),
+                                                AuditLogger.Result.ERROR,
+                                                "red al cancelar venta: " + t.getMessage()
+                                        );
                                     }
                                 }))
                 .setNegativeButton(R.string.volver, null)

@@ -6,14 +6,11 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
-
 import com.ispc.librerianazareth.data.local.TokenManager;
 
 public class MainActivity extends BaseActivity {
 
     private TextView tvBienvenida;
-    private TextView btnCerrarSesionMain;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,7 +18,6 @@ public class MainActivity extends BaseActivity {
         setContentView(R.layout.activity_main);
 
         tvBienvenida = findViewById(R.id.tvBienvenida);
-        btnCerrarSesionMain = findViewById(R.id.btnCerrarSesionMain);
 
         // Token + datos del usuario
         TokenManager tokenManager = new TokenManager(this);
@@ -53,9 +49,6 @@ public class MainActivity extends BaseActivity {
         if (!esAdmin) {
             btnUsuarios.setVisibility(View.GONE);
         }
-
-        // Botón "Cerrar sesión": siempre visible (siempre hay usuario logueado)
-        btnCerrarSesionMain.setOnClickListener(v -> confirmarCerrarSesion());
 
         btnCatalogo.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, CatalogoActivity.class);
@@ -93,24 +86,5 @@ public class MainActivity extends BaseActivity {
         });
 
         setupBottomNavigation(R.id.nav_inicio);
-    }
-
-    // ---------------------------------------------------------------
-    // CERRAR SESIÓN
-    // ---------------------------------------------------------------
-    private void confirmarCerrarSesion() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.dialog_cerrar_sesion)
-                .setMessage(R.string.dialog_cerrar_sesion_msg)
-                .setPositiveButton(R.string.dialog_cerrar_sesion, (dialog, which) -> {
-                    new TokenManager(this).clear();
-
-                    Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
-                })
-                .setNegativeButton(R.string.cancelar, null)
-                .show();
     }
 }

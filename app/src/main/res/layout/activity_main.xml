@@ -281,20 +281,6 @@
 
             </GridLayout>
 
-            <!-- Botón Cerrar sesión (solo usuarios logueados) -->
-            <TextView
-                android:id="@+id/btnCerrarSesionMain"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/boton_redondeado"
-                android:gravity="center"
-                android:padding="14dp"
-                android:text="@string/cerrar_sesion"
-                android:textColor="@color/boton_texto"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
         </LinearLayout>
 
     </ScrollView>

@@ -30,6 +30,7 @@ import com.ispc.librerianazareth.data.model.Producto;
 import com.ispc.librerianazareth.data.model.ProductoResponse;
 import com.ispc.librerianazareth.data.model.VentaRequest;
 import com.ispc.librerianazareth.data.model.VentaResponse;
+import com.ispc.librerianazareth.security.AuditLogger;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
@@ -393,6 +394,13 @@ public class VentaActivity extends BaseActivity {
                                     getString(R.string.msj_venta_registrada, venta.getId()),
                                     Toast.LENGTH_LONG).show();
 
+                            AuditLogger.log(
+                                    AuditLogger.Action.VENTA_REGISTRADA,
+                                    "ventas/" + venta.getId(),
+                                    AuditLogger.Result.EXITO,
+                                    "venta registrada"
+                            );
+
                             carrito.clear();
                             renderizarCarrito();
 
@@ -407,6 +415,13 @@ public class VentaActivity extends BaseActivity {
                             Toast.makeText(VentaActivity.this,
                                     mensaje,
                                     Toast.LENGTH_LONG).show();
+
+                            AuditLogger.log(
+                                    AuditLogger.Action.ERROR_SERVIDOR,
+                                    "ventas",
+                                    AuditLogger.Result.ERROR,
+                                    "HTTP " + response.code() + " al registrar venta"
+                            );
                         }
                     }
 
@@ -417,6 +432,12 @@ public class VentaActivity extends BaseActivity {
                         Toast.makeText(VentaActivity.this,
                                 getString(R.string.msj_error_red, t.getMessage()),
                                 Toast.LENGTH_LONG).show();
+                        AuditLogger.log(
+                                AuditLogger.Action.ERROR_SERVIDOR,
+                                "ventas",
+                                AuditLogger.Result.ERROR,
+                                "red al registrar venta: " + t.getMessage()
+                        );
                     }
                 });
     }

@@ -3,6 +3,7 @@ package com.ispc.librerianazareth.data;
 import android.content.Context;
 import androidx.annotation.NonNull;
 import com.ispc.librerianazareth.data.local.TokenManager;
+import com.ispc.librerianazareth.security.AuditLogger;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -78,7 +79,21 @@ public class AuthInterceptor implements Interceptor {
                                 .build());
                     }
                 } else if (refreshed != null) {
+                    int code = refreshed.code();
                     refreshed.close();
+                    AuditLogger.log(
+                            AuditLogger.Action.SESION_INVALIDADA,
+                            "auth/refresh",
+                            AuditLogger.Result.ERROR,
+                            "HTTP " + code + " al renovar token"
+                    );
+                } else {
+                    AuditLogger.log(
+                            AuditLogger.Action.SESION_INVALIDADA,
+                            "auth/refresh",
+                            AuditLogger.Result.ERROR,
+                            "sin refresh token disponible"
+                    );
                 }
             } finally {
                 refreshing.set(false);

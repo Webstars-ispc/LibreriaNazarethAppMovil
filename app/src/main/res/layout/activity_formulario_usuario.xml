@@ -27,8 +27,18 @@
                 android:layout_height="wrap_content"
                 android:text="@string/agregar_usuario"
                 android:textColor="@color/texto_titulo"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvErrorFormulario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/error_texto"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <!-- Nombre -->
             <EditText
@@ -40,6 +50,9 @@
                 android:textColorHint="@color/texto_hint"
                 android:textColor="@color/texto_principal"
                 android:inputType="textPersonName"
+                android:background="@drawable/input_fondo"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:minHeight="48dp" />
 
             <!-- Apellido -->
@@ -52,6 +65,9 @@
                 android:textColorHint="@color/texto_hint"
                 android:textColor="@color/texto_principal"
                 android:inputType="textPersonName"
+                android:background="@drawable/input_fondo"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:minHeight="48dp" />
 
             <!-- Usuario -->
@@ -64,6 +80,9 @@
                 android:textColorHint="@color/texto_hint"
                 android:textColor="@color/texto_principal"
                 android:inputType="text"
+                android:background="@drawable/input_fondo"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:minHeight="48dp" />
 
             <!-- Email -->
@@ -76,6 +95,9 @@
                 android:textColorHint="@color/texto_hint"
                 android:textColor="@color/texto_principal"
                 android:inputType="textEmailAddress"
+                android:background="@drawable/input_fondo"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:minHeight="48dp" />
 
             <!-- Contraseña -->
@@ -88,6 +110,9 @@
                 android:textColorHint="@color/texto_hint"
                 android:textColor="@color/texto_principal"
                 android:inputType="textPassword"
+                android:background="@drawable/input_fondo"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:minHeight="48dp" />
             <!-- Requisitos de contraseña -->
             <TextView

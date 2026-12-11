@@ -38,6 +38,7 @@
 
         <!-- Contraseña + botón de ojo -->
         <LinearLayout
+            android:id="@+id/contenedorPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -72,6 +73,16 @@
                 xmlns:app="http://schemas.android.com/apk/res-auto" />
 
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvErrorLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:textColor="@color/error_texto"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnLogin"

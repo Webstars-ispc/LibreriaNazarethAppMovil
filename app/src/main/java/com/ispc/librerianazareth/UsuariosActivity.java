@@ -20,6 +20,7 @@ import com.ispc.librerianazareth.adapter.UsuarioAdapter;
 import com.ispc.librerianazareth.data.RetrofitClient;
 import com.ispc.librerianazareth.data.model.Usuario;
 import com.ispc.librerianazareth.data.model.UsuarioResponse;
+import com.ispc.librerianazareth.security.AuditLogger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -189,12 +190,24 @@ public class UsuariosActivity extends BaseActivity
                                 R.string.msj_sesion_expirada,
                                 Toast.LENGTH_SHORT
                         ).show();
+                        AuditLogger.log(
+                                AuditLogger.Action.SESION_INVALIDADA,
+                                "usuarios",
+                                AuditLogger.Result.ERROR,
+                                "HTTP 401 al listar usuarios"
+                        );
 
                     } else if (response.code() == 403) {
                         tvEstado.setText(
                                 R.string.msj_sin_permiso_gestionar_usuarios
                         );
                         tvEstado.setVisibility(View.VISIBLE);
+                        AuditLogger.log(
+                                AuditLogger.Action.ACCESO_DENEGADO,
+                                "usuarios",
+                                AuditLogger.Result.DENEGADO,
+                                "HTTP 403 al listar usuarios"
+                        );
 
                     } else {
                         tvEstado.setText(
@@ -204,6 +217,12 @@ public class UsuariosActivity extends BaseActivity
                                 )
                         );
                         tvEstado.setVisibility(View.VISIBLE);
+                        AuditLogger.log(
+                                AuditLogger.Action.ERROR_SERVIDOR,
+                                "usuarios",
+                                AuditLogger.Result.ERROR,
+                                "HTTP " + response.code() + " al listar usuarios"
+                        );
                     }
                     return;
                 }
@@ -265,6 +284,12 @@ public class UsuariosActivity extends BaseActivity
                         "USUARIOS_API",
                         "Error al cargar usuarios",
                         t
+                );
+                AuditLogger.log(
+                        AuditLogger.Action.ERROR_SERVIDOR,
+                        "usuarios",
+                        AuditLogger.Result.ERROR,
+                        "red al listar usuarios: " + t.getMessage()
                 );
             }
         });
@@ -409,6 +434,13 @@ public class UsuariosActivity extends BaseActivity
                                                                 Toast.LENGTH_SHORT
                                                         ).show();
 
+                                                        AuditLogger.log(
+                                                                AuditLogger.Action.USUARIO_ELIMINADO,
+                                                                "usuarios/" + usuario.getId(),
+                                                                AuditLogger.Result.EXITO,
+                                                                "username=" + usuario.getUsername()
+                                                        );
+
                                                         cargarUsuarios();
 
                                                     } else {
@@ -418,6 +450,17 @@ public class UsuariosActivity extends BaseActivity
                                                                 getString(R.string.msj_error_eliminar_usuario_codigo, response.code()),
                                                                 Toast.LENGTH_SHORT
                                                         ).show();
+
+                                                        AuditLogger.log(
+                                                                response.code() == 403
+                                                                        ? AuditLogger.Action.ACCESO_DENEGADO
+                                                                        : AuditLogger.Action.ERROR_SERVIDOR,
+                                                                "usuarios/" + usuario.getId(),
+                                                                response.code() == 403
+                                                                        ? AuditLogger.Result.DENEGADO
+                                                                        : AuditLogger.Result.ERROR,
+                                                                "HTTP " + response.code() + " al eliminar usuario"
+                                                        );
                                                     }
                                                 }
 
@@ -431,6 +474,13 @@ public class UsuariosActivity extends BaseActivity
                                                             R.string.msj_error_conexion,
                                                             Toast.LENGTH_SHORT
                                                     ).show();
+
+                                                    AuditLogger.log(
+                                                            AuditLogger.Action.ERROR_SERVIDOR,
+                                                            "usuarios/" + usuario.getId(),
+                                                            AuditLogger.Result.ERROR,
+                                                            "red al eliminar usuario: " + t.getMessage()
+                                                    );
                                                 }
                                             }
                                     );

@@ -4,11 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.ispc.librerianazareth.data.RetrofitClient;
 import com.ispc.librerianazareth.data.local.TokenManager;
 import com.ispc.librerianazareth.data.repository.AuthRepository;
+import com.ispc.librerianazareth.security.AuditLogger;
 import com.ispc.librerianazareth.ui.login.LoginValidator;
 import com.ispc.librerianazareth.ui.login.LoginViewModel;
 import com.ispc.librerianazareth.ui.login.LoginViewModelFactory;
@@ -23,9 +24,11 @@ import com.ispc.librerianazareth.ui.login.LoginViewModelFactory;
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etUsuario, etPassword;
+    private View contenedorPassword;
     private ImageView ivMostrarPassword;
     private Button btnLogin;
     private TextView tvIrAlRegistro;
+    private TextView tvErrorLogin;
     private TokenManager tokenManager;
     private LoginViewModel viewModel;
 
@@ -38,9 +41,11 @@ public class LoginActivity extends AppCompatActivity {
 
         etUsuario         = findViewById(R.id.etUsuario);
         etPassword        = findViewById(R.id.etPassword);
+        contenedorPassword = findViewById(R.id.contenedorPassword);
         ivMostrarPassword = findViewById(R.id.ivMostrarPassword);
         btnLogin          = findViewById(R.id.btnLogin);
         tvIrAlRegistro    = findViewById(R.id.tvIrAlRegistro);
+        tvErrorLogin      = findViewById(R.id.tvErrorLogin);
         tokenManager      = new TokenManager(this);
 
         // Inyección de dependencias: repositorio (api) -> ViewModel
@@ -87,6 +92,7 @@ public class LoginActivity extends AppCompatActivity {
         viewModel.getState().observe(this, state -> {
             switch (state.status) {
                 case LOADING:
+                    ocultarError();
                     btnLogin.setEnabled(false);
                     btnLogin.setText(R.string.btn_ingresando);
                     break;
@@ -96,6 +102,13 @@ public class LoginActivity extends AppCompatActivity {
                     tokenManager.saveUsername(state.username);
                     tokenManager.saveRole(state.role);
 
+                    AuditLogger.log(
+                            AuditLogger.Action.LOGIN_EXITO,
+                            "auth/login",
+                            AuditLogger.Result.EXITO,
+                            "usuario=" + state.username + " | rol=" + state.role
+                    );
+
                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     intent.putExtra("EXTRA_USUARIO", state.username);
                     startActivity(intent);
@@ -104,7 +117,14 @@ public class LoginActivity extends AppCompatActivity {
 
                 case ERROR:
                     restaurarBoton();
-                    Toast.makeText(LoginActivity.this, state.message, Toast.LENGTH_SHORT).show();
+                    mostrarError(state.message);
+                    AuditLogger.log(
+                            AuditLogger.Action.LOGIN_FALLO,
+                            "auth/login",
+                            AuditLogger.Result.ERROR,
+                            "email=" + etUsuario.getText().toString().trim()
+                                    + " | " + state.message
+                    );
                     break;
 
                 case IDLE:
@@ -118,24 +138,40 @@ public class LoginActivity extends AppCompatActivity {
         String email    = etUsuario.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
 
-        // Validaciones locales (muestran el error debajo de cada campo)
+        ocultarError();
+
+        // Validaciones locales (se muestran en el mensaje de error del login)
         if (email.isEmpty()) {
-            etUsuario.setError(getString(R.string.error_ingresar_tu_correo));
+            BaseActivity.marcarBordeError(etUsuario);
+            mostrarError(getString(R.string.error_ingresar_tu_correo));
             etUsuario.requestFocus();
             return;
         }
         if (!LoginValidator.isValidEmail(email)) {
-            etUsuario.setError(getString(R.string.error_ingresar_correo_valido));
+            BaseActivity.marcarBordeError(etUsuario);
+            mostrarError(getString(R.string.error_ingresar_correo_valido));
             etUsuario.requestFocus();
             return;
         }
         if (password.isEmpty()) {
-            etPassword.setError(getString(R.string.error_ingresar_tu_contrasena));
+            BaseActivity.marcarBordeError(contenedorPassword);
+            mostrarError(getString(R.string.error_ingresar_tu_contrasena));
             etPassword.requestFocus();
             return;
         }
 
         viewModel.login(email, password);
+    }
+
+    private void mostrarError(String mensaje) {
+        tvErrorLogin.setText(mensaje);
+        tvErrorLogin.setVisibility(TextView.VISIBLE);
+        BaseActivity.desplazarAlMensaje(tvErrorLogin);
+    }
+
+    private void ocultarError() {
+        tvErrorLogin.setVisibility(TextView.GONE);
+        BaseActivity.limpiarBordesError(etUsuario, contenedorPassword);
     }
 
     private void restaurarBoton() {

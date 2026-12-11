@@ -12,6 +12,7 @@ import com.ispc.librerianazareth.data.RetrofitClient;
 import com.ispc.librerianazareth.data.local.JwtUtils;
 import com.ispc.librerianazareth.data.local.TokenManager;
 import com.ispc.librerianazareth.data.model.UserProfileResponse;
+import com.ispc.librerianazareth.security.AuditLogger;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -35,6 +36,12 @@ public class SplashActivity extends AppCompatActivity {
         // 1) Sin token o token expirado localmente → al login
         if (accessToken == null || JwtUtils.isExpired(accessToken)) {
             if (accessToken != null) {
+                AuditLogger.log(
+                        AuditLogger.Action.SESION_INVALIDADA,
+                        "auth/session",
+                        AuditLogger.Result.ERROR,
+                        "token expirado localmente"
+                );
                 tokenManager.clear();
             }
             irALogin();
@@ -55,6 +62,12 @@ public class SplashActivity extends AppCompatActivity {
                             irAMain();
                         } else {
                             // 401 (expirado), 403, 500, etc. → limpiar y al login
+                            AuditLogger.log(
+                                    AuditLogger.Action.SESION_INVALIDADA,
+                                    "auth/session",
+                                    AuditLogger.Result.ERROR,
+                                    "HTTP " + response.code()
+                            );
                             tokenManager.clear();
                             irALogin();
                         }
@@ -64,6 +77,12 @@ public class SplashActivity extends AppCompatActivity {
                     public void onFailure(@NonNull Call<UserProfileResponse> call,
                                           @NonNull Throwable t) {
                         // Error de red → limpiar y al login
+                        AuditLogger.log(
+                                AuditLogger.Action.SESION_INVALIDADA,
+                                "auth/session",
+                                AuditLogger.Result.ERROR,
+                                "red: " + t.getMessage()
+                        );
                         tokenManager.clear();
                         irALogin();
                     }
